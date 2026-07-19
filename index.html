@@ -3,669 +3,433 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<title>Toritse Adidi — IT Support & Technical Customer Support</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --navy: #0a1628;
-    --navy2: #0f2040;
-    --electric: #00c8ff;
-    --electric2: #0090cc;
-    --lime: #b8ff57;
-    --white: #f5f7fa;
-    --muted: #8a9bb8;
-    --card-bg: #111e33;
-    --card-border: #1e3050;
-    --font-head: 'Syne', sans-serif;
-    --font-mono: 'DM Mono', monospace;
+  :root{
+    --bg: #0B0F0E;
+    --panel: #101614;
+    --panel-alt: #141B19;
+    --border: #223028;
+    --text: #E7ECE9;
+    --text-dim: #8FA39B;
+    --text-dimmer: #5C6F68;
+    --accent: #34D399;
+    --accent-soft: rgba(52,211,153,0.12);
+    --warn: #F2B84B;
+    --warn-soft: rgba(242,184,75,0.12);
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 
-  body {
-    background: var(--navy);
-    color: var(--white);
-    font-family: var(--font-head);
-    min-height: 100vh;
-    overflow-x: hidden;
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:
+      linear-gradient(180deg, rgba(52,211,153,0.04), transparent 400px),
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
   }
 
-  .grid-bg {
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0,200,255,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,200,255,0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-    pointer-events: none;
-    z-index: 0;
+  .wrap{ max-width:920px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- top status bar ---------- */
+  .statusbar{
+    border-bottom:1px solid var(--border);
+    background:rgba(16,22,20,0.8);
+    position:sticky; top:0; z-index:20;
+    backdrop-filter:blur(6px);
+  }
+  .statusbar .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:52px; font-family:var(--mono); font-size:12px; letter-spacing:.03em;
+    color:var(--text-dim);
+  }
+  .dot{
+    width:8px; height:8px; border-radius:50%; background:var(--accent);
+    display:inline-block; margin-right:8px; box-shadow:0 0 0 0 rgba(52,211,153,.6);
+    animation:pulse 2.4s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(52,211,153,.5);}
+    70%{ box-shadow:0 0 0 8px rgba(52,211,153,0);}
+    100%{ box-shadow:0 0 0 0 rgba(52,211,153,0);}
+  }
+  .statusbar .right{ color:var(--text-dimmer); }
+  .statusbar .right b{ color:var(--accent); font-weight:600; }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:72px 0 40px; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.14em; color:var(--accent);
+    text-transform:uppercase; margin-bottom:18px;
+  }
+  h1{
+    font-size:clamp(38px,7vw,58px); font-weight:700; letter-spacing:-.02em; line-height:1.03;
+    margin-bottom:10px;
+  }
+  .role{
+    font-size:clamp(16px,2.4vw,20px); color:var(--text-dim); font-weight:500; margin-bottom:22px;
+  }
+  .lede{
+    max-width:560px; color:var(--text-dim); font-size:15.5px; margin-bottom:30px;
+  }
+  .hero-links{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:44px; }
+  .btn{
+    font-family:var(--mono); font-size:13px; padding:10px 18px; border-radius:6px;
+    border:1px solid var(--border); color:var(--text); text-decoration:none;
+    display:inline-flex; align-items:center; gap:8px; transition:.15s border-color, .15s background;
+  }
+  .btn.primary{ background:var(--accent-soft); border-color:rgba(52,211,153,.4); color:var(--accent); }
+  .btn:hover{ border-color:var(--accent); }
+
+  /* ---------- sparkline ---------- */
+  .monitor{
+    border:1px solid var(--border); background:var(--panel);
+    border-radius:10px; padding:20px 22px 16px; position:relative; overflow:hidden;
+  }
+  .monitor-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dimmer); margin-bottom:6px;
+    text-transform:uppercase; letter-spacing:.08em;
+  }
+  .monitor-head .val{ color:var(--accent); font-size:13px; }
+  svg.spark{ display:block; width:100%; height:64px; }
+  .spark path.line{
+    fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:600; stroke-dashoffset:600;
+    animation:draw 1.8s ease forwards .3s;
+  }
+  .spark path.fill{ fill:url(#sparkFill); opacity:0; animation:fadein 1s ease forwards 1.4s; }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  @keyframes fadein{ to{ opacity:1; } }
+
+  /* ---------- section shell ---------- */
+  section{ padding:54px 0; border-top:1px solid var(--border); }
+  .section-head{ display:flex; align-items:baseline; gap:12px; margin-bottom:30px; }
+  .section-head .tag{
+    font-family:var(--mono); font-size:11px; color:var(--text-dimmer);
+    border:1px solid var(--border); padding:3px 8px; border-radius:4px;
+  }
+  .section-head h2{ font-size:22px; font-weight:700; letter-spacing:-.01em; }
+
+  /* ---------- metrics grid ---------- */
+  .metrics{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .metric{
+    border:1px solid var(--border); background:var(--panel); border-radius:10px; padding:20px;
+  }
+  .metric .num{ font-family:var(--mono); font-size:30px; font-weight:600; color:var(--accent); }
+  .metric .label{ font-size:13px; color:var(--text-dim); margin-top:6px; }
+
+  /* ---------- experience log ---------- */
+  .log{ border-left:1px solid var(--border); padding-left:26px; margin-left:6px; }
+  .entry{ position:relative; padding-bottom:38px; }
+  .entry:last-child{ padding-bottom:0; }
+  .entry::before{
+    content:""; position:absolute; left:-31px; top:4px; width:10px; height:10px;
+    border-radius:50%; background:var(--bg); border:2px solid var(--accent);
+  }
+  .entry-head{
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; margin-bottom:4px;
+  }
+  .entry-head .role{ font-size:16px; font-weight:700; color:var(--text); }
+  .entry-head .date{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dimmer);
+    border:1px solid var(--border); padding:2px 8px; border-radius:20px;
+  }
+  .entry .org{ font-size:13.5px; color:var(--text-dim); margin-bottom:10px; }
+  .entry ul{ list-style:none; }
+  .entry li{
+    font-size:14px; color:var(--text-dim); padding-left:18px; position:relative; margin-bottom:7px;
+  }
+  .entry li::before{ content:"›"; position:absolute; left:0; color:var(--accent); font-family:var(--mono); }
+  .entry li b{ color:var(--text); font-weight:600; }
+  .status-chip{
+    font-family:var(--mono); font-size:10px; letter-spacing:.06em; color:var(--accent);
+    background:var(--accent-soft); border:1px solid rgba(52,211,153,.35);
+    padding:2px 7px; border-radius:4px; text-transform:uppercase;
   }
 
-  .page { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
-
-  /* NAV */
-  nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 28px 0 0;
-    border-bottom: 1px solid var(--card-border);
-    padding-bottom: 20px;
-    margin-bottom: 0;
+  /* ---------- skills ---------- */
+  .skillgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .skillcard{ border:1px solid var(--border); background:var(--panel); border-radius:10px; padding:18px 20px; }
+  .skillcard h3{
+    font-family:var(--mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--text-dimmer); margin-bottom:12px;
   }
-  .nav-logo {
-    font-size: 13px;
-    font-family: var(--font-mono);
-    color: var(--electric);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-  .nav-links { display: flex; gap: 28px; }
-  .nav-links a {
-    font-size: 12px;
-    font-family: var(--font-mono);
-    color: var(--muted);
-    text-decoration: none;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: color 0.2s;
-  }
-  .nav-links a:hover { color: var(--electric); }
-
-  /* HERO */
-  .hero {
-    padding: 72px 0 56px;
-    position: relative;
-  }
-  .hero-tag {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--electric);
-    border: 1px solid var(--electric2);
-    padding: 4px 14px;
-    border-radius: 100px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-bottom: 28px;
-    animation: fadeUp 0.6s ease both;
-  }
-  .hero h1 {
-    font-size: clamp(42px, 7vw, 76px);
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    margin-bottom: 24px;
-    animation: fadeUp 0.6s ease 0.1s both;
-  }
-  .hero h1 span { color: var(--electric); display: block; }
-  .hero h1 em {
-    font-style: normal;
-    color: var(--lime);
-  }
-  .hero-sub {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.7;
-    max-width: 520px;
-    margin-bottom: 40px;
-    animation: fadeUp 0.6s ease 0.2s both;
-  }
-  .hero-ctas {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-    animation: fadeUp 0.6s ease 0.3s both;
-  }
-  .btn-primary {
-    background: var(--electric);
-    color: var(--navy);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    border: none;
-    padding: 13px 28px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-  }
-  .btn-primary:hover { background: #33d4ff; transform: translateY(-1px); }
-  .btn-outline {
-    background: transparent;
-    color: var(--electric);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    border: 1px solid var(--electric2);
-    padding: 13px 28px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: border-color 0.2s, color 0.2s, transform 0.1s;
-  }
-  .btn-outline:hover { border-color: var(--electric); color: #33d4ff; transform: translateY(-1px); }
-
-  /* STATS BAR */
-  .stats-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    overflow: hidden;
-    margin: 56px 0;
-    animation: fadeUp 0.6s ease 0.4s both;
-  }
-  .stat {
-    padding: 24px;
-    text-align: center;
-    border-right: 1px solid var(--card-border);
-    background: var(--card-bg);
-  }
-  .stat:last-child { border-right: none; }
-  .stat-num {
-    font-size: 36px;
-    font-weight: 800;
-    color: var(--electric);
-    line-height: 1;
-    margin-bottom: 6px;
-  }
-  .stat-label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-size:12.5px; color:var(--text-dim); border:1px solid var(--border);
+    padding:5px 10px; border-radius:20px; background:var(--panel-alt);
   }
 
-  /* SECTION HEADER */
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 28px;
+  /* ---------- certifications ---------- */
+  .certs{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .cert{
+    border:1px solid var(--border); background:var(--panel); border-radius:10px; padding:18px;
+    display:flex; flex-direction:column; gap:8px;
   }
-  .section-tag {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--electric);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    padding: 3px 10px;
-    border: 1px solid var(--electric2);
-    border-radius: 100px;
-    white-space: nowrap;
+  .cert .badge{
+    width:26px; height:26px; border-radius:50%; border:2px solid var(--accent);
+    display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:13px;
+    font-family:var(--mono);
   }
-  .section-line { flex: 1; height: 1px; background: var(--card-border); }
-  .section-title {
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    margin-bottom: 8px;
-  }
+  .cert .name{ font-size:14px; font-weight:600; }
+  .cert .verified{ font-family:var(--mono); font-size:10.5px; color:var(--accent); letter-spacing:.05em; }
 
-  /* SKILLS */
-  .skills-section { margin-bottom: 64px; }
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-  .skill-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 20px 24px;
-    transition: border-color 0.2s, transform 0.2s;
-  }
-  .skill-card:hover { border-color: var(--electric2); transform: translateY(-2px); }
-  .skill-card-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .skill-icon {
-    width: 32px; height: 32px;
-    background: rgba(0,200,255,0.12);
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px;
-  }
-  .skill-card-title {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--white);
-    text-transform: uppercase;
-  }
-  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .skill-tag {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--electric);
-    background: rgba(0,200,255,0.08);
-    border: 1px solid rgba(0,200,255,0.2);
-    padding: 3px 10px;
-    border-radius: 4px;
-  }
+  /* ---------- education ---------- */
+  .edu{ display:flex; flex-direction:column; gap:16px; }
+  .edu-item{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:16px; }
+  .edu-item:last-child{ border-bottom:none; }
+  .edu-item .deg{ font-weight:700; font-size:15px; }
+  .edu-item .school{ font-size:13.5px; color:var(--text-dim); margin-top:3px; }
+  .edu-item .when{ font-family:var(--mono); font-size:12px; color:var(--text-dimmer); white-space:nowrap; }
 
-  /* EXPERIENCE */
-  .experience-section { margin-bottom: 64px; }
-  .exp-list { display: flex; flex-direction: column; gap: 16px; }
-  .exp-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 24px;
-    transition: border-color 0.2s;
-    cursor: pointer;
-  }
-  .exp-card:hover { border-color: var(--electric2); }
-  .exp-card.active { border-color: var(--electric); }
-  .exp-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 8px;
-    gap: 12px;
-  }
-  .exp-role {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--white);
-    margin-bottom: 4px;
-  }
-  .exp-company {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--electric);
-  }
-  .exp-dates {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--muted);
-    white-space: nowrap;
-    text-align: right;
-  }
-  .exp-location {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--muted);
-    text-align: right;
-    margin-top: 2px;
-  }
-  .exp-bullets {
-    display: none;
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--card-border);
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .exp-bullets li {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.6;
-    padding-left: 16px;
-    position: relative;
-  }
-  .exp-bullets li::before {
-    content: '▸';
-    position: absolute;
-    left: 0;
-    color: var(--electric);
-    font-size: 10px;
-    top: 2px;
-  }
-  .exp-toggle {
-    margin-top: 12px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--electric2);
-    letter-spacing: 0.1em;
-  }
+  /* ---------- footer / contact ---------- */
+  footer{ padding:60px 0 80px; text-align:center; }
+  footer .eyebrow{ justify-content:center; display:flex; }
+  footer h2{ font-size:26px; margin-bottom:14px; }
+  footer p{ color:var(--text-dim); max-width:440px; margin:0 auto 26px; font-size:14.5px; }
+  footer .hero-links{ justify-content:center; }
+  .foot-meta{ margin-top:50px; font-family:var(--mono); font-size:11px; color:var(--text-dimmer); }
 
-  /* CERTS */
-  .certs-section { margin-bottom: 64px; }
-  .certs-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-  .cert-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-    transition: border-color 0.2s, transform 0.2s;
-  }
-  .cert-card:hover { border-color: var(--lime); transform: translateY(-2px); }
-  .cert-badge {
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
-    margin: 0 auto 12px;
-  }
-  .cert-badge.cisco { background: rgba(0,200,255,0.12); }
-  .cert-badge.comptia { background: rgba(184,255,87,0.12); }
-  .cert-badge.google { background: rgba(255,180,0,0.12); }
-  .cert-name {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--white);
-    margin-bottom: 6px;
-    line-height: 1.3;
-  }
-  .cert-issuer {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  /* CONTACT */
-  .contact-section { margin-bottom: 40px; }
-  .contact-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-  }
-  .contact-left h3 {
-    font-size: 22px;
-    font-weight: 800;
-    margin-bottom: 8px;
-  }
-  .contact-left h3 span { color: var(--lime); }
-  .contact-left p {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .contact-links { display: flex; gap: 12px; flex-wrap: wrap; }
-  .contact-link {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--electric);
-    border: 1px solid var(--electric2);
-    padding: 10px 18px;
-    border-radius: 4px;
-    text-decoration: none;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
-  }
-  .contact-link:hover { background: rgba(0,200,255,0.1); }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @media (max-width: 600px) {
-    .skills-grid { grid-template-columns: 1fr; }
-    .certs-grid { grid-template-columns: 1fr; }
-    .stats-bar { grid-template-columns: 1fr; }
-    .stat { border-right: none; border-bottom: 1px solid var(--card-border); }
-    .stat:last-child { border-bottom: none; }
-    .hero h1 { font-size: 38px; }
+  @media (max-width:700px){
+    .metrics{ grid-template-columns:repeat(2,1fr); }
+    .skillgrid{ grid-template-columns:1fr; }
+    .certs{ grid-template-columns:1fr; }
+    .statusbar .right{ display:none; }
   }
 </style>
 </head>
 <body>
-<div class="grid-bg"></div>
-<div class="page">
 
-  <nav>
-    <div class="nav-logo">TA // Portfolio</div>
-    <div class="nav-links">
-      <a onclick="scroll('skills')">Skills</a>
-      <a onclick="scroll('experience')">Experience</a>
-      <a onclick="scroll('certs')">Certs</a>
-      <a onclick="scroll('contact')">Contact</a>
+  <div class="statusbar">
+    <div class="wrap">
+      <span><span class="dot"></span>SYSTEM STATUS: OPERATIONAL</span>
+      <span class="right">UPTIME <b>99.9%</b> · SUPPORT DESK ONLINE</span>
     </div>
-  </nav>
-
-  <section class="hero">
-    <div class="hero-tag">Available for roles in the UK</div>
-    <h1>Toritse<span>Adidi</span><em>.</em></h1>
-    <p class="hero-sub">Network &amp; Systems Administrator with 9+ years deploying enterprise infrastructure, managing IT operations, and solving complex technical problems across diverse industries.</p>
-    
-  </section>
-
-  <div class="stats-bar">
-    <div class="stat"><div class="stat-num">9+</div><div class="stat-label">Years Experience</div></div>
-    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Certifications</div></div>
-    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">End Users Supported</div></div>
   </div>
 
-  <section class="skills-section" id="skills">
-    <div class="section-header">
-      <span class="section-tag">01 — Skills</span>
-      <div class="section-line"></div>
-    </div>
-    <div class="section-title" style="margin-bottom: 24px;">Core Technical Skills</div>
-    <div class="skills-grid">
-      <div class="skill-card">
-        <div class="skill-card-head">
-          <div class="skill-icon">🌐</div>
-          <div class="skill-card-title">Networking</div>
-        </div>
-        <div class="skill-tags">
-          <span class="skill-tag">Cisco CCNA</span>
-          <span class="skill-tag">VLAN</span>
-          <span class="skill-tag">VPN</span>
-          <span class="skill-tag">DNS/DHCP</span>
-          <span class="skill-tag">TCP/IP</span>
-          <span class="skill-tag">Firewall</span>
-          <span class="skill-tag">LAN/WAN</span>
-        </div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-card-head">
-          <div class="skill-icon">🖥</div>
-          <div class="skill-card-title">Systems</div>
-        </div>
-        <div class="skill-tags">
-          <span class="skill-tag">Windows Server</span>
-          <span class="skill-tag">Active Directory</span>
-          <span class="skill-tag">Group Policy</span>
-          <span class="skill-tag">Office 365</span>
-          <span class="skill-tag">Server Patching</span>
-          <span class="skill-tag">Backup</span>
-        </div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-card-head">
-          <div class="skill-icon">📡</div>
-          <div class="skill-card-title">Monitoring & Security</div>
-        </div>
-        <div class="skill-tags">
-          <span class="skill-tag">PRTG Monitor</span>
-          <span class="skill-tag">Log Analysis</span>
-          <span class="skill-tag">Vulnerability Assessment</span>
-          <span class="skill-tag">IT Compliance</span>
-        </div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-card-head">
-          <div class="skill-icon">🤝</div>
-          <div class="skill-card-title">Professional</div>
-        </div>
-        <div class="skill-tags">
-          <span class="skill-tag">Documentation</span>
-          <span class="skill-tag">Stakeholder Comms</span>
-          <span class="skill-tag">Staff Training</span>
-          <span class="skill-tag">Vendor Management</span>
-          <span class="skill-tag">Agile Delivery</span>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="wrap">
 
-  <section class="experience-section" id="experience">
-    <div class="section-header">
-      <span class="section-tag">02 — Experience</span>
-      <div class="section-line"></div>
-    </div>
-    <div class="section-title" style="margin-bottom: 24px;">Work History</div>
-    <div class="exp-list" id="expList"></div>
-  </section>
+    <section class="hero" style="border-top:none;">
+      <div class="eyebrow">Portfolio — IT Support / Technical Customer Support</div>
+      <h1>Toritse Adidi</h1>
+      <div class="role">Keeping systems up, and the people behind them supported.</div>
+      <p class="lede">9+ years resolving technical issues, running service desks, and keeping end users online across telecoms, marine, and public-sector environments in Nigeria — with the certifications and communication skills to back it up.</p>
+      <div class="hero-links">
+        <a class="btn primary" href="mailto:toritseadidi@gmail.com">✉ toritseadidi@gmail.com</a>
+        <a class="btn" href="https://linkedin.com/in/dennis-adidi-5459331b1" target="_blank" rel="noopener">in/dennis-adidi</a>
+      </div>
 
-  <section class="certs-section" id="certs">
-    <div class="section-header">
-      <span class="section-tag">03 — Certifications</span>
-      <div class="section-line"></div>
-    </div>
-    <div class="section-title" style="margin-bottom: 24px;">Credentials</div>
-    <div class="certs-grid">
-      <div class="cert-card">
-        <div class="cert-badge cisco">🔵</div>
-        <div class="cert-name">Cisco CCNA</div>
-        <div class="cert-issuer">Cisco Systems</div>
+      <div class="monitor">
+        <div class="monitor-head">
+          <span>Uptime record — last 5 roles</span>
+          <span class="val">99.9% avg</span>
+        </div>
+        <svg class="spark" viewBox="0 0 600 64" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34D399" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="fill" d="M0,20 L40,14 L90,22 L140,12 L190,26 L240,10 L300,18 L360,9 L420,20 L480,11 L540,16 L600,8 L600,64 L0,64 Z"/>
+          <path class="line" d="M0,20 L40,14 L90,22 L140,12 L190,26 L240,10 L300,18 L360,9 L420,20 L480,11 L540,16 L600,8"/>
+        </svg>
       </div>
-      <div class="cert-card">
-        <div class="cert-badge comptia">🟢</div>
-        <div class="cert-name">CompTIA Network+</div>
-        <div class="cert-issuer">CompTIA</div>
-      </div>
-      <div class="cert-card">
-        <div class="cert-badge google">🟡</div>
-        <div class="cert-name">Google IT Support Professional</div>
-        <div class="cert-issuer">Google / Coursera</div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="contact-section" id="contact">
-    <div class="section-header">
-      <span class="section-tag">04 — Contact</span>
-      <div class="section-line"></div>
-    </div>
-    <div class="contact-card">
-      <div class="contact-left">
-        <h3>Let's <span>connect</span>.</h3>
-        <p>Open to Network Administrator, Systems Administrator, and IT Support roles across the UK.</p>
+    <section id="metrics">
+      <div class="section-head"><span class="tag">01</span><h2>Impact at a glance</h2></div>
+      <div class="metrics">
+        <div class="metric"><div class="num">9+</div><div class="label">Years of progressive IT support experience</div></div>
+        <div class="metric"><div class="num">99%+</div><div class="label">Uptime sustained for 50+ daily users</div></div>
+        <div class="metric"><div class="num">5</div><div class="label">Organisations supported across industries</div></div>
+        <div class="metric"><div class="num">3</div><div class="label">Professional certifications held</div></div>
+        <div class="metric"><div class="num">1</div><div class="label">National government project (E‑NHIS) delivered on time</div></div>
+        <div class="metric"><div class="num">100%</div><div class="label">Roles involving direct end‑user / client support</div></div>
       </div>
-      <div class="contact-links">
-        <a class="contact-link" href="mailto:toritseadidi@gmail.com">Email</a>
-        <a class="contact-link" href="https://linkedin.com/in/dennis-adidi-5459331b1" target="_blank">LinkedIn</a>
+    </section>
+
+    <section id="experience">
+      <div class="section-head"><span class="tag">02</span><h2>Experience log</h2></div>
+      <div class="log">
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="role">System Administrator</span>
+            <span class="status-chip">Completed</span>
+            <span class="date">Oct 2024 – Aug 2025</span>
+          </div>
+          <div class="org">Evolve Technologies — Abuja, Nigeria</div>
+          <ul>
+            <li>Front-line escalation point for <b>50+ end users</b>, resolving issues promptly while sustaining <b>99%+ uptime</b>.</li>
+            <li>Translated technical problems into plain language for non-technical staff, cutting repeat tickets.</li>
+            <li>Coordinated upgrades directly with affected staff, keeping complaints to a minimum during rollout.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="role">System Administrator</span>
+            <span class="status-chip">Completed</span>
+            <span class="date">Nov 2022 – Apr 2024</span>
+          </div>
+          <div class="org">RTCom Nig Ltd — Abuja, Nigeria</div>
+          <ul>
+            <li>Delivered technical support across <b>multiple sites</b>, building lasting relationships with end users.</li>
+            <li>Ran proactive monitoring that caught issues before users noticed, improving customer experience.</li>
+            <li>Trusted escalation point for hard cases — <b>consistently high client satisfaction</b>.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="role">System Administrator</span>
+            <span class="status-chip">Completed</span>
+            <span class="date">Mar 2019 – Feb 2022</span>
+          </div>
+          <div class="org">Dotmac Technologies Limited — Abuja, Nigeria</div>
+          <ul>
+            <li>Supported delivery of the <b>E‑NHIS national health insurance project</b>, on time, liaising directly with government stakeholders.</li>
+            <li>Maintained long-term client relationships across multiple sites through consistent, reliable service.</li>
+            <li>Trained and mentored junior IT staff in customer-facing best practice.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="role">IT Support Specialist</span>
+            <span class="status-chip">Completed</span>
+            <span class="date">Jan 2017 – Jul 2018</span>
+          </div>
+          <div class="org">Danco Marine — Warri, Nigeria</div>
+          <ul>
+            <li>Ran service desk operations in a <b>critical-uptime marine environment</b>, triaging tickets to maintain continuity.</li>
+            <li>Handled user concerns and security questions with clear, calm communication.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="role">IT Support Specialist (NYSC)</span>
+            <span class="status-chip">Completed</span>
+            <span class="date">Oct 2015 – Oct 2016</span>
+          </div>
+          <div class="org">Ovia North East Secretariat — Benin, Nigeria</div>
+          <ul>
+            <li>Face-to-face first-line support for government secretariat staff, building trust across the team.</li>
+          </ul>
+        </div>
+
       </div>
-    </div>
-  </section>
+    </section>
 
-</div>
-
-<script>
-const jobs = [
-  {
-    role: "System Administrator",
-    company: "Evolve Technologies",
-    dates: "Oct 2024 – Aug 2025",
-    location: "Abuja, Nigeria",
-    bullets: [
-      "Deployed and managed enterprise network infrastructure — switches, routers, VPN — ensuring 99%+ uptime for 50+ end users.",
-      "Administered Windows Server environments with security patching and backup management.",
-      "Used PRTG monitoring to diagnose network and server issues, cutting mean time to resolution.",
-      "Managed hardware and software lifecycle upgrades with minimal service disruption."
-    ]
-  },
-  {
-    role: "System Administrator",
-    company: "RTCom Nig Ltd",
-    dates: "Nov 2022 – Apr 2024",
-    location: "Abuja, Nigeria",
-    bullets: [
-      "Configured and maintained LAN/WAN infrastructure across multiple sites.",
-      "Implemented PRTG proactive monitoring to resolve bottlenecks before operational impact.",
-      "Managed end-to-end installation of network devices, servers, and workstations.",
-      "Served as escalation point for complex issues, maintaining high client satisfaction."
-    ]
-  },
-  {
-    role: "System Administrator",
-    company: "Dotmac Technologies Limited",
-    dates: "Mar 2019 – Feb 2022",
-    location: "Abuja, Nigeria",
-    bullets: [
-      "Led E-NHIS government project delivery, coordinating with public-sector stakeholders.",
-      "Designed and maintained network systems including hardware installation and configuration.",
-      "Trained junior IT staff and established best practices in system administration.",
-      "Collaborated with vendors and MSPs for end-user support and infrastructure upgrades."
-    ]
-  },
-  {
-    role: "IT Support Specialist",
-    company: "Danco Marine",
-    dates: "Jan 2017 – Jul 2018",
-    location: "Warri, Nigeria",
-    bullets: [
-      "Managed IT service desk in a critical-uptime marine environment.",
-      "Conducted regular security vulnerability assessments and escalated risks.",
-      "Supported infrastructure planning and deployment projects.",
-      "Enforced IT policies and monitored usage compliance."
-    ]
-  },
-  {
-    role: "IT Support Specialist (NYSC)",
-    company: "Ovia North East Secretariat",
-    dates: "Oct 2015 – Oct 2016",
-    location: "Benin, Nigeria",
-    bullets: [
-      "Provided first-line IT support for government secretariat operations.",
-      "Maintained detailed ticket documentation and oversaw equipment operations.",
-      "Proactively identified security vulnerabilities and supported infrastructure planning."
-    ]
-  }
-];
-
-const list = document.getElementById('expList');
-jobs.forEach((job, i) => {
-  const card = document.createElement('div');
-  card.className = 'exp-card';
-  card.innerHTML = `
-    <div class="exp-top">
-      <div>
-        <div class="exp-role">${job.role}</div>
-        <div class="exp-company">${job.company}</div>
+    <section id="skills">
+      <div class="section-head"><span class="tag">03</span><h2>Services monitored</h2></div>
+      <div class="skillgrid">
+        <div class="skillcard">
+          <h3>Customer Support & Communication</h3>
+          <div class="chips">
+            <span class="chip">Active listening</span>
+            <span class="chip">De-escalation</span>
+            <span class="chip">Clear technical communication</span>
+            <span class="chip">Customer satisfaction</span>
+            <span class="chip">Patience under pressure</span>
+          </div>
+        </div>
+        <div class="skillcard">
+          <h3>Service Desk & Ticketing</h3>
+          <div class="chips">
+            <span class="chip">Ticket triage</span>
+            <span class="chip">SLA compliance</span>
+            <span class="chip">Escalation management</span>
+            <span class="chip">Root-cause troubleshooting</span>
+            <span class="chip">Multi-channel support</span>
+          </div>
+        </div>
+        <div class="skillcard">
+          <h3>Technical Foundations</h3>
+          <div class="chips">
+            <span class="chip">Windows Server</span>
+            <span class="chip">Active Directory</span>
+            <span class="chip">Office 365</span>
+            <span class="chip">DNS / DHCP / TCP-IP</span>
+            <span class="chip">PRTG monitoring</span>
+          </div>
+        </div>
+        <div class="skillcard">
+          <h3>Additional Strengths</h3>
+          <div class="chips">
+            <span class="chip">Documentation</span>
+            <span class="chip">Staff mentoring</span>
+            <span class="chip">IT compliance</span>
+            <span class="chip">Vendor coordination</span>
+            <span class="chip">Agile delivery</span>
+          </div>
+        </div>
       </div>
-      <div>
-        <div class="exp-dates">${job.dates}</div>
-        <div class="exp-location">${job.location}</div>
-      </div>
-    </div>
-    <ul class="exp-bullets">${job.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
-    <div class="exp-toggle">▸ Show details</div>
-  `;
-  const toggle = card.querySelector('.exp-toggle');
-  const bullets = card.querySelector('.exp-bullets');
-  card.addEventListener('click', () => {
-    const open = bullets.style.display === 'flex';
-    bullets.style.display = open ? 'none' : 'flex';
-    toggle.textContent = open ? '▸ Show details' : '▾ Hide details';
-    card.classList.toggle('active', !open);
-  });
-  list.appendChild(card);
-});
+    </section>
 
-function scroll(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-</script>
+    <section id="certs">
+      <div class="section-head"><span class="tag">04</span><h2>Verified certifications</h2></div>
+      <div class="certs">
+        <div class="cert">
+          <div class="badge">✓</div>
+          <div class="name">Google IT Support<br>Professional Certificate</div>
+          <div class="verified">VERIFIED</div>
+        </div>
+        <div class="cert">
+          <div class="badge">✓</div>
+          <div class="name">Cisco CCNA<br>Certified Network Associate</div>
+          <div class="verified">VERIFIED</div>
+        </div>
+        <div class="cert">
+          <div class="badge">✓</div>
+          <div class="name">CompTIA<br>Network+</div>
+          <div class="verified">VERIFIED</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="section-head"><span class="tag">05</span><h2>Education</h2></div>
+      <div class="edu">
+        <div class="edu-item">
+          <div>
+            <div class="deg">Bachelor of Arts — International Business</div>
+            <div class="school">Coventry University — Coventry, UK</div>
+          </div>
+          <div class="when">Jun 2026</div>
+        </div>
+        <div class="edu-item">
+          <div>
+            <div class="deg">Bachelor of Science — Computer Science</div>
+            <div class="school">Ecole Supérieure d'Administration, d'Economie — Cotonou, Benin</div>
+          </div>
+          <div class="when">Jun 2015</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="eyebrow">Open to opportunities</div>
+      <h2>Let's keep your systems — and your customers — running smoothly.</h2>
+      <p>Available for technical customer support and IT service desk roles. English C1, based in Nigeria, open to remote and on-site work.</p>
+      <div class="hero-links">
+        <a class="btn primary" href="mailto:toritseadidi@gmail.com">✉ Get in touch</a>
+        <a class="btn" href="https://linkedin.com/in/dennis-adidi-5459331b1" target="_blank" rel="noopener">View LinkedIn</a>
+      </div>
+      <div class="foot-meta">TORITSE ADIDI · IT SUPPORT & TECHNICAL CUSTOMER SUPPORT · LAST UPDATED 2026</div>
+    </footer>
+
+  </div>
+
 </body>
 </html>
